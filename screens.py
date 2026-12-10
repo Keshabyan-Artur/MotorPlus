@@ -323,8 +323,8 @@ class OrderWindow(tk.Toplevel):
         self.record_id = record_id
         self.title(f"Заказ-наряд № {record_id}")
         self.transient(parent.winfo_toplevel())
-        self.geometry("760x570")
-        self.minsize(720, 505)
+        self.geometry("760x620")
+        self.minsize(680, 555)
         panel = ttk.Frame(self, padding=20)
         panel.pack(fill="both", expand=True)
         ttk.Label(panel, text=f"Заказ-наряд № {record_id}", style="Section.TLabel").pack(anchor="w")
@@ -356,14 +356,18 @@ class OrderWindow(tk.Toplevel):
         self.total.configure(text=f'Итого: {money(row["total_cents"])}')
         for widget in self.actions.winfo_children():
             widget.destroy()
+        if self.desk.role == "receptionist" and row["status"] in EDITABLE:
+            work_actions = ttk.Frame(self.actions)
+            work_actions.pack(fill="x", pady=(0, 6))
+            for label, fn in (("Добавить работу", self.add_item), ("Убрать работу", self.remove_item),
+                              ("Назначить механика", self.assign)):
+                ttk.Button(work_actions, text=label, command=fn).pack(side="left", padx=(0, 6))
+        order_actions = ttk.Frame(self.actions)
+        order_actions.pack(fill="x")
         if self.desk.role == "receptionist":
-            ttk.Button(self.actions, text="Сохранить для печати", command=self.export).pack(side="right")
-            if row["status"] in EDITABLE:
-                for label, fn in (("Добавить работу", self.add_item), ("Убрать работу", self.remove_item),
-                                  ("Механик", self.assign)):
-                    ttk.Button(self.actions, text=label, command=fn).pack(side="left", padx=(0, 6))
+            ttk.Button(order_actions, text="Сохранить для печати", command=self.export).pack(side="right")
         if self.desk.next_statuses(row):
-            ttk.Button(self.actions, text="Статус", command=self.change_status,
+            ttk.Button(order_actions, text="Статус", command=self.change_status,
                        style="Primary.TButton").pack(side="left", padx=(0, 6))
         self.parent_tab.refresh(self.record_id)
 
