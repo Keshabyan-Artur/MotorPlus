@@ -51,6 +51,8 @@ class MotorPlusTest(unittest.TestCase):
         self.receptionist.assign_mechanic(order, mechanic_id)
         self.mechanic.update_status(order, IN_PROGRESS)
         self.mechanic.update_status(order, COMPLETE)
+        with self.assertRaises(ValidationError):
+            self.mechanic.update_status(order, CLOSED)
         self.receptionist.update_status(order, CLOSED)
 
     def test_first_start_creates_only_one_manager(self):

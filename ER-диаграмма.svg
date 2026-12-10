@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1266" height="730" viewBox="0 0 1266 730" role="img" aria-labelledby="heading">
-<title id="heading">Физическая ER-диаграмма базы данных «Автосервис»</title>
+<title id="heading">Физическая ER-диаграмма базы данных MotorPlus Auto Service</title>
 <style>
   text { font-family: Arial, sans-serif; fill: #102135; }
   .table { fill: #f9fbfd; stroke: #284560; stroke-width: 1.8; }
@@ -14,7 +14,7 @@
   .legend { font-size: 16px; }
 </style>
 <rect width="1266" height="730" fill="white"/>
-<text x="30" y="34" class="title">Физическая ER-диаграмма базы данных «Автосервис»</text>
+<text x="30" y="34" class="title">Физическая ER-диаграмма базы данных MotorPlus Auto Service</text>
 <path d="M356 179H470 M796 179H910 M356 573H470 M1034 371V412H662V463 M1128 371V463" class="relation"/>
 <g transform="translate(30 65)">
 <rect width="326" height="216" rx="7" class="table"/>
