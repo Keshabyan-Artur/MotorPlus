@@ -2,12 +2,11 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Запустить Автосервис",
+            "name": "Запустить MotorPlus",
             "type": "debugpy",
             "request": "launch",
             "program": "${workspaceFolder}/app.py",
             "cwd": "${workspaceFolder}",
-            "python": "${config:python.defaultInterpreterPath}",
             "console": "internalConsole",
             "internalConsoleOptions": "neverOpen"
         }

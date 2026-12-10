@@ -87,4 +87,13 @@ BEGIN
     SELECT RAISE(ABORT, 'Нельзя сменить роль механика, связанного с заказом');
 END;
 
+-- История обслуживания не переносится к другому клиенту при правке карточки.
+CREATE TRIGGER IF NOT EXISTS keep_vehicle_owner_for_order_history
+BEFORE UPDATE OF client_id ON vehicles
+WHEN NEW.client_id <> OLD.client_id
+     AND EXISTS (SELECT 1 FROM work_orders WHERE vehicle_id = OLD.id)
+BEGIN
+    SELECT RAISE(ABORT, 'Этот автомобиль связан с историей заказов');
+END;
+
 COMMIT;
