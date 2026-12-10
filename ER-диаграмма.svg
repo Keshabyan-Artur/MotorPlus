@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1266" height="730" viewBox="0 0 1266 730" role="img" aria-labelledby="heading">
+<title id="heading">Физическая ER-диаграмма базы данных «Автосервис»</title>
+<style>
+  text { font-family: Arial, sans-serif; fill: #102135; }
+  .table { fill: #f9fbfd; stroke: #284560; stroke-width: 1.8; }
+  .title { font-size: 19px; font-weight: bold; }
+  .name { font-size: 16px; }
+  .rule { stroke: #9cabb8; }
+  .field { font-family: Menlo, monospace; font-size: 16px; }
+  .key { font-size: 14px; fill: #264968; font-weight: bold; }
+  .type { font-size: 15px; fill: #31475b; text-anchor: end; }
+  .relation { stroke: #415e77; stroke-width: 2; fill: none; }
+  .cardinality { font-size: 16px; fill: #233d54; }
+  .legend { font-size: 16px; }
+</style>
+<rect width="1266" height="730" fill="white"/>
+<text x="30" y="34" class="title">Физическая ER-диаграмма базы данных «Автосервис»</text>
+<path d="M356 179H470 M796 179H910 M356 573H470 M1034 371V412H662V463 M1128 371V463" class="relation"/>
+<g transform="translate(30 65)">
+<rect width="326" height="216" rx="7" class="table"/>
+<text x="15" y="26" class="title">Клиенты</text>
+<text x="15" y="49" class="name">clients</text>
+<path d="M0 61H326" class="rule"/>
+<text x="14" y="84" class="key">PK</text>
+<text x="51" y="84" class="field">id</text>
+<text x="311" y="84" class="type">INTEGER</text>
+<text x="14" y="114" class="key"></text>
+<text x="51" y="114" class="field">last_name</text>
+<text x="311" y="114" class="type">TEXT</text>
+<text x="14" y="144" class="key"></text>
+<text x="51" y="144" class="field">first_name</text>
+<text x="311" y="144" class="type">TEXT</text>
+<text x="14" y="174" class="key"></text>
+<text x="51" y="174" class="field">middle_name</text>
+<text x="311" y="174" class="type">TEXT?</text>
+<text x="14" y="204" class="key"></text>
+<text x="51" y="204" class="field">phone</text>
+<text x="311" y="204" class="type">TEXT</text>
+</g>
+<g transform="translate(470 65)">
+<rect width="326" height="216" rx="7" class="table"/>
+<text x="15" y="26" class="title">Автомобили</text>
+<text x="15" y="49" class="name">vehicles</text>
+<path d="M0 61H326" class="rule"/>
+<text x="14" y="84" class="key">PK</text>
+<text x="51" y="84" class="field">id</text>
+<text x="311" y="84" class="type">INTEGER</text>
+<text x="14" y="114" class="key">FK</text>
+<text x="51" y="114" class="field">client_id</text>
+<text x="311" y="114" class="type">INTEGER</text>
+<text x="14" y="144" class="key"></text>
+<text x="51" y="144" class="field">make</text>
+<text x="311" y="144" class="type">TEXT</text>
+<text x="14" y="174" class="key"></text>
+<text x="51" y="174" class="field">model</text>
+<text x="311" y="174" class="type">TEXT</text>
+<text x="14" y="204" class="key"></text>
+<text x="51" y="204" class="field">registration_number</text>
+<text x="311" y="204" class="type">TEXT</text>
+</g>
+<g transform="translate(910 65)">
+<rect width="326" height="306" rx="7" class="table"/>
+<text x="15" y="26" class="title">Заказ-наряды</text>
+<text x="15" y="49" class="name">work_orders</text>
+<path d="M0 61H326" class="rule"/>
+<text x="14" y="84" class="key">PK</text>
+<text x="51" y="84" class="field">id</text>
+<text x="311" y="84" class="type">INTEGER</text>
+<text x="14" y="114" class="key">FK</text>
+<text x="51" y="114" class="field">vehicle_id</text>
+<text x="311" y="114" class="type">INTEGER</text>
+<text x="14" y="144" class="key">FK</text>
+<text x="51" y="144" class="field">mechanic_id</text>
+<text x="311" y="144" class="type">INTEGER?</text>
+<text x="14" y="174" class="key"></text>
+<text x="51" y="174" class="field">received_on</text>
+<text x="311" y="174" class="type">TEXT</text>
+<text x="14" y="204" class="key"></text>
+<text x="51" y="204" class="field">mileage_km</text>
+<text x="311" y="204" class="type">INTEGER</text>
+<text x="14" y="234" class="key"></text>
+<text x="51" y="234" class="field">request_text</text>
+<text x="311" y="234" class="type">TEXT</text>
+<text x="14" y="264" class="key"></text>
+<text x="51" y="264" class="field">status</text>
+<text x="311" y="264" class="type">TEXT</text>
+<text x="14" y="294" class="key"></text>
+<text x="51" y="294" class="field">closed_on</text>
+<text x="311" y="294" class="type">TEXT?</text>
+</g>
+<g transform="translate(30 463)">
+<rect width="326" height="156" rx="7" class="table"/>
+<text x="15" y="26" class="title">Услуги</text>
+<text x="15" y="49" class="name">services</text>
+<path d="M0 61H326" class="rule"/>
+<text x="14" y="84" class="key">PK</text>
+<text x="51" y="84" class="field">id</text>
+<text x="311" y="84" class="type">INTEGER</text>
+<text x="14" y="114" class="key"></text>
+<text x="51" y="114" class="field">name</text>
+<text x="311" y="114" class="type">TEXT</text>
+<text x="14" y="144" class="key"></text>
+<text x="51" y="144" class="field">price_cents</text>
+<text x="311" y="144" class="type">INTEGER</text>
+</g>
+<g transform="translate(470 463)">
+<rect width="326" height="216" rx="7" class="table"/>
+<text x="15" y="26" class="title">Позиции заказов</text>
+<text x="15" y="49" class="name">work_order_items</text>
+<path d="M0 61H326" class="rule"/>
+<text x="14" y="84" class="key">PK</text>
+<text x="51" y="84" class="field">id</text>
+<text x="311" y="84" class="type">INTEGER</text>
+<text x="14" y="114" class="key">FK</text>
+<text x="51" y="114" class="field">work_order_id</text>
+<text x="311" y="114" class="type">INTEGER</text>
+<text x="14" y="144" class="key">FK</text>
+<text x="51" y="144" class="field">service_id</text>
+<text x="311" y="144" class="type">INTEGER</text>
+<text x="14" y="174" class="key"></text>
+<text x="51" y="174" class="field">quantity</text>
+<text x="311" y="174" class="type">INTEGER</text>
+<text x="14" y="204" class="key"></text>
+<text x="51" y="204" class="field">unit_price_cents</text>
+<text x="311" y="204" class="type">INTEGER</text>
+</g>
+<g transform="translate(910 463)">
+<rect width="326" height="216" rx="7" class="table"/>
+<text x="15" y="26" class="title">Сотрудники</text>
+<text x="15" y="49" class="name">employees</text>
+<path d="M0 61H326" class="rule"/>
+<text x="14" y="84" class="key">PK</text>
+<text x="51" y="84" class="field">id</text>
+<text x="311" y="84" class="type">INTEGER</text>
+<text x="14" y="114" class="key"></text>
+<text x="51" y="114" class="field">full_name</text>
+<text x="311" y="114" class="type">TEXT</text>
+<text x="14" y="144" class="key"></text>
+<text x="51" y="144" class="field">login</text>
+<text x="311" y="144" class="type">TEXT</text>
+<text x="14" y="174" class="key"></text>
+<text x="51" y="174" class="field">password_hash</text>
+<text x="311" y="174" class="type">TEXT</text>
+<text x="14" y="204" class="key"></text>
+<text x="51" y="204" class="field">role</text>
+<text x="311" y="204" class="type">TEXT</text>
+</g><text x="364" y="170" text-anchor="start" class="cardinality">1</text>
+<text x="462" y="170" text-anchor="end" class="cardinality">0..*</text>
+<text x="804" y="170" text-anchor="start" class="cardinality">1</text>
+<text x="902" y="170" text-anchor="end" class="cardinality">0..*</text>
+<text x="364" y="564" text-anchor="start" class="cardinality">1</text>
+<text x="462" y="564" text-anchor="end" class="cardinality">0..*</text>
+<text x="1026" y="390" text-anchor="end" class="cardinality">1</text>
+<text x="654" y="453" text-anchor="end" class="cardinality">0..*</text>
+<text x="1136" y="390" text-anchor="start" class="cardinality">0..*</text>
+<text x="1136" y="453" text-anchor="start" class="cardinality">0..1</text><text x="30" y="709" class="legend">PK — первичный ключ. FK — внешний ключ. ? — поле может быть пустым (NULL).</text></svg>
