@@ -1,0 +1,14 @@
+[
+{"id":1,"title":"Замена моторного масла и фильтра","subject":"ТО","priority":2,"estimatedHours":1.5,"completed":false,"client":"Алексей Смирнов","car":"Kia Rio · А123ВС","orderNumber":"MP-001"},
+{"id":2,"title":"Диагностика двигателя","subject":"Диагностика","priority":1,"estimatedHours":2,"completed":false,"client":"Мария Волкова","car":"Hyundai Solaris · В456ОР","orderNumber":"MP-002"},
+{"id":3,"title":"Замена передних тормозных колодок","subject":"Ремонт","priority":1,"estimatedHours":2.5,"completed":true,"client":"Иван Петров","car":"Lada Vesta · Е789КХ","orderNumber":"MP-003"},
+{"id":4,"title":"Проверка подвески и амортизаторов","subject":"Диагностика","priority":2,"estimatedHours":1,"completed":false,"client":"Ольга Соколова","car":"Renault Duster · М321ТА","orderNumber":"MP-004"},
+{"id":5,"title":"Замена свечей зажигания","subject":"ТО","priority":3,"estimatedHours":1,"completed":true,"client":"Павел Козлов","car":"Volkswagen Polo · Н654УР","orderNumber":"MP-005"},
+{"id":6,"title":"Ремонт системы охлаждения","subject":"Ремонт","priority":1,"estimatedHours":4,"completed":false,"client":"Дмитрий Орлов","car":"Skoda Octavia · Р987МН","orderNumber":"MP-006"},
+{"id":7,"title":"Компьютерная диагностика электроники","subject":"Диагностика","priority":2,"estimatedHours":1.5,"completed":true,"client":"Елена Морозова","car":"Toyota Corolla · С147ХО","orderNumber":"MP-007"},
+{"id":8,"title":"Замена воздушного и салонного фильтров","subject":"ТО","priority":3,"estimatedHours":0.75,"completed":false,"client":"Сергей Егоров","car":"Ford Focus · Т258АЕ","orderNumber":"MP-008"},
+{"id":9,"title":"Замена ремня привода навесного оборудования","subject":"Ремонт","priority":2,"estimatedHours":2,"completed":true,"client":"Наталья Крылова","car":"Nissan Qashqai · У369СВ","orderNumber":"MP-009"},
+{"id":10,"title":"Проверка тормозной системы","subject":"Диагностика","priority":1,"estimatedHours":1.25,"completed":false,"client":"Андрей Федоров","car":"Mazda 3 · Х741КТ","orderNumber":"MP-010"},
+{"id":11,"title":"Замена охлаждающей жидкости","subject":"ТО","priority":3,"estimatedHours":1.5,"completed":true,"client":"Анна Белова","car":"Chevrolet Cruze · К852РН","orderNumber":"MP-011"},
+{"id":12,"title":"Ремонт стартера и проверка зарядки аккумулятора","subject":"Ремонт","priority":2,"estimatedHours":3.5,"completed":false,"client":"Максим Никитин","car":"Opel Astra · О963ЕМ","orderNumber":"MP-012"}
+]

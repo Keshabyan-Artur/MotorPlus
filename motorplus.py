@@ -48,17 +48,21 @@ class AccessError(ValidationError):
     """Операция недоступна с текущими правами."""
 
 
-def connect_database(directory=PROJECT_DIR):
+def connect_database(directory=PROJECT_DIR, *, initialize=True):
     filename = directory / "avtoservis.db"
-    connection = sqlite3.connect(filename)
+    if initialize:
+        connection = sqlite3.connect(filename)
+    else:
+        connection = sqlite3.connect(f"{filename.resolve().as_uri()}?mode=rw", uri=True)
     connection.row_factory = sqlite3.Row
     connection.create_function("fold", 1, str.casefold, deterministic=True)
     try:
-        if os.name == "posix":
+        if initialize and os.name == "posix":
             filename.chmod(0o600)
         # Внешние ключи включаются для каждого соединения.
         connection.execute("PRAGMA foreign_keys = ON")
-        connection.executescript((PROJECT_DIR / "schema.sql").read_text(encoding="utf-8"))
+        if initialize:
+            connection.executescript((PROJECT_DIR / "schema.sql").read_text(encoding="utf-8"))
     except (OSError, sqlite3.Error):
         connection.close()
         raise
