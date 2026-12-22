@@ -7,6 +7,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import demoData from './data.json';
 import OrderCard, { money, palette as c, Status } from './components/OrderCard';
 import { request } from './api';
+import ReceptionForm from './ReceptionForm';
 
 const roles = { manager: 'Руководитель', mechanic: 'Механик', receptionist: 'Мастер-приёмщик' };
 const terminal = ['Выполнен', 'Закрыт', 'Отменён'];
@@ -37,6 +38,8 @@ function MotorPlus() {
   const [detail, setDetail] = useState(null);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('Все');
+  const [sort, setSort] = useState('Новые');
+  const [receptionForm, setReceptionForm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const generation = useRef(0);
@@ -96,6 +99,7 @@ function MotorPlus() {
     setSession(null);
     setDemo(false);
     setDetail(null);
+    setReceptionForm(false);
     setOrders([]);
     setStats(null);
     setQuery('');
@@ -127,6 +131,11 @@ function MotorPlus() {
     const completed = terminal.includes(order.status);
     return searchable.includes(needle) &&
       (filter === 'Все' || (filter === 'Активные' ? !completed : completed));
+  }).sort((a, b) => {
+    if (sort === 'Старые') return a.id - b.id;
+    if (sort === 'Дороже') return (b.total_cents || 0) - (a.total_cents || 0) || b.id - a.id;
+    if (sort === 'Статус') return a.status.localeCompare(b.status, 'ru') || b.id - a.id;
+    return b.id - a.id;
   });
 
   return <SafeAreaView style={s.safe}>
@@ -141,7 +150,11 @@ function MotorPlus() {
         </View>
         {(session || demo) && <Action title="Выйти" onPress={signOut} quiet />}
       </View>
-      {!session && !demo ? (
+      {receptionForm ? <ReceptionForm session={session} order={detail?.order}
+        close={() => setReceptionForm(false)} saved={async () => {
+          if (detail) await openOrder(detail.order);
+          else await load();
+        }} /> : !session && !demo ? (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.body}>
           <View style={s.loginCard}>
             <Text style={s.heading}>Вход сотрудника</Text>
@@ -184,6 +197,8 @@ function MotorPlus() {
             <Text style={s.total}>Итого {money(detail.order.total_cents)}</Text>
           </View>
           <Notice value={error} />
+          {session.role === 'receptionist' && ['Принят', 'В работе'].includes(detail.order.status) &&
+            <Action title="Работы и назначение механика" onPress={() => setReceptionForm(true)} />}
           {detail.nextStatuses.map(status => <Action key={status} title={`Установить «${status}»`}
             disabled={busy} onPress={() => changeStatus(status)} />)}
         </ScrollView>
@@ -217,6 +232,13 @@ function MotorPlus() {
               <Text style={s.heroLead}>Всего {all.length}     Активных {all.filter(o => !terminal.includes(o.status)).length}</Text>
             </View>
             <Notice value={error} />
+            {session?.role === 'receptionist' &&
+              <Action title="Принять автомобиль" onPress={() => setReceptionForm(true)} />}
+            <View style={s.filters}>{['Новые', 'Старые', 'Дороже', 'Статус'].map(label =>
+              <Pressable key={label} accessibilityRole="button" onPress={() => setSort(label)}
+                style={[s.filter, sort === label && s.selectedFilter]}>
+                <Text style={[s.filterText, sort === label && s.selectedText]}>{label}</Text>
+              </Pressable>)}</View>
             <TextInput accessibilityLabel="Поиск заказов" value={query} onChangeText={setQuery}
               placeholder="Номер, госномер или фамилия" placeholderTextColor={c.muted} style={s.input} />
             <View style={s.filters}>{filters.map(label => (

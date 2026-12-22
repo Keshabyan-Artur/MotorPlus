@@ -116,6 +116,8 @@ class MobileHandler(BaseHTTPRequestHandler):
             self.reply(HTTPStatus.FORBIDDEN, {"error": str(error)})
         except ValidationError as error:
             self.reply(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+        except sqlite3.IntegrityError:
+            self.reply(HTTPStatus.BAD_REQUEST, {"error": "Проверьте выбранные записи и обязательные поля."})
         except sqlite3.Error:
             self.reply(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "База временно недоступна. Повторите позже."})
 
@@ -162,6 +164,32 @@ class MobileHandler(BaseHTTPRequestHandler):
         if self.command == "GET" and path == "/api/orders":
             rows = desk.orders(*(params.get(key, [""])[0] for key in ("query", "status", "start", "end")))
             self.reply(HTTPStatus.OK, {"orders": [self.order_summary(row) for row in rows]})
+            return
+        if self.command == "GET" and path == "/api/reception":
+            self.reply(HTTPStatus.OK, {
+                "vehicles": [dict(row) for row in desk.vehicles()],
+                "services": [dict(row) for row in desk.services()],
+                "mechanics": [dict(row) for row in desk.mechanics()],
+            })
+            return
+        if self.command == "POST" and path == "/api/orders":
+            values = self.body()
+            order_id = desk.create_order(
+                values.get("vehicle_id", ""), values.get("received_on", ""),
+                values.get("mileage", ""), values.get("request_text", ""),
+            )
+            self.reply(HTTPStatus.CREATED, {"id": order_id})
+            return
+        operation = re.fullmatch(r"/api/orders/([1-9][0-9]{0,17})/(mechanic|items)", path)
+        if self.command == "POST" and operation:
+            values = self.body()
+            order_id = int(operation[1])
+            if operation[2] == "mechanic":
+                desk.assign_mechanic(order_id, values.get("mechanic_id") or None)
+            else:
+                desk.add_order_item(order_id, values.get("service_id", ""),
+                                    values.get("quantity", ""), values.get("price") or None)
+            self.reply(HTTPStatus.OK, {"saved": True})
             return
         if self.command == "GET" and path == "/api/statistics":
             self.reply(HTTPStatus.OK, dict(desk.statistics(
