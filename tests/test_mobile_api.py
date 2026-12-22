@@ -95,6 +95,25 @@ class MobileApiTest(unittest.TestCase):
         self.assertEqual(self.call("/orders", token=manager)[0], 403)
         self.assertEqual(self.call("/statistics", token=manager)[0], 200)
 
+    def test_create_and_delete_order_with_items(self):
+        token = self.sign_in("reception")
+        status, result = self.call("/orders", {
+            "vehicle_id": str(self.car), "received_on": date.today().isoformat(),
+            "mileage": "700", "request_text": "Проверка создания и удаления",
+        }, token)
+        self.assertEqual(status, 201)
+        record_id = result["id"]
+        self.desk.add_order_item(record_id, self.service, 1)
+        mechanic = self.sign_in("mechanic")
+        self.assertEqual(self.call(f"/orders/{record_id}/delete", {}, mechanic)[0], 403)
+        self.assertEqual(self.call(f"/orders/{record_id}/delete", {}, token), (204, None))
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM work_order_items WHERE work_order_id = ?",
+                                        (record_id,)).fetchone()[0], 0)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM work_orders WHERE id = ?",
+                                        (record_id,)).fetchone()[0], 0)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM vehicles WHERE id = ?",
+                                        (self.car,)).fetchone()[0], 1)
+
     def test_session_and_origin(self):
         self.assertEqual(self.call("/orders")[0], 401)
         self.assertEqual(self.call("/health", origin="http://localhost:8081")[0], 200)

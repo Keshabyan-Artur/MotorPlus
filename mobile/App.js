@@ -40,6 +40,7 @@ function MotorPlus() {
   const [filter, setFilter] = useState('Все');
   const [sort, setSort] = useState('Новые');
   const [receptionForm, setReceptionForm] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const generation = useRef(0);
@@ -109,7 +110,20 @@ function MotorPlus() {
 
   async function openOrder(order) {
     const result = await run(() => request(`/orders/${order.id}`, session));
-    if (result) setDetail(result);
+    if (result) { setDetail(result); setConfirmDelete(false); }
+  }
+
+  async function deleteOrder() {
+    const id = detail.order.id;
+    const result = await run(async () => {
+      await request(`/orders/${id}/delete`, { token: session.token, data: {} });
+      return true;
+    });
+    if (result) {
+      setOrders(rows => rows.filter(row => row.id !== id));
+      setDetail(null);
+      setConfirmDelete(false);
+    }
   }
 
   async function changeStatus(status) {
@@ -199,6 +213,11 @@ function MotorPlus() {
           <Notice value={error} />
           {session.role === 'receptionist' && ['Принят', 'В работе'].includes(detail.order.status) &&
             <Action title="Работы и назначение механика" onPress={() => setReceptionForm(true)} />}
+          {session.role === 'receptionist' && (confirmDelete ? <View style={s.panel}>
+            <Text style={s.copy}>Удалить заказ и все его позиции? Отменить удаление нельзя.</Text>
+            <Action title="Подтвердить удаление" disabled={busy} onPress={deleteOrder} />
+            <Action title="Отмена" quiet onPress={() => setConfirmDelete(false)} />
+          </View> : <Action title="Удалить заказ-наряд" quiet onPress={() => setConfirmDelete(true)} />)}
           {detail.nextStatuses.map(status => <Action key={status} title={`Установить «${status}»`}
             disabled={busy} onPress={() => changeStatus(status)} />)}
         </ScrollView>
@@ -233,7 +252,7 @@ function MotorPlus() {
             </View>
             <Notice value={error} />
             {session?.role === 'receptionist' &&
-              <Action title="Принять автомобиль" onPress={() => setReceptionForm(true)} />}
+              <Action title="Создать заказ-наряд" onPress={() => setReceptionForm(true)} />}
             <View style={s.filters}>{['Новые', 'Старые', 'Дороже', 'Статус'].map(label =>
               <Pressable key={label} accessibilityRole="button" onPress={() => setSort(label)}
                 style={[s.filter, sort === label && s.selectedFilter]}>

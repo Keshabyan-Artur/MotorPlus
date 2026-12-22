@@ -165,6 +165,11 @@ class MobileHandler(BaseHTTPRequestHandler):
             rows = desk.orders(*(params.get(key, [""])[0] for key in ("query", "status", "start", "end")))
             self.reply(HTTPStatus.OK, {"orders": [self.order_summary(row) for row in rows]})
             return
+        deletion = re.fullmatch(r"/api/orders/([1-9][0-9]{0,17})/delete", path)
+        if self.command == "POST" and deletion:
+            desk.delete_order(int(deletion[1]))
+            self.reply(HTTPStatus.NO_CONTENT)
+            return
         if self.command == "GET" and path == "/api/reception":
             self.reply(HTTPStatus.OK, {
                 "vehicles": [dict(row) for row in desk.vehicles()],

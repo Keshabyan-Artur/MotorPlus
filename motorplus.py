@@ -370,6 +370,13 @@ class ServiceDesk:
             self.database.execute("DELETE FROM work_order_items WHERE work_order_id = ? AND id = ?",
                                   (record_id, item_id))
 
+    def delete_order(self, record_id):
+        self._allow("receptionist")
+        with write_transaction(self.database):
+            self.order(record_id)
+            self.database.execute("DELETE FROM work_order_items WHERE work_order_id = ?", (record_id,))
+            self.database.execute("DELETE FROM work_orders WHERE id = ?", (record_id,))
+
     def next_statuses(self, order):
         allowed = {
             ("mechanic", ACCEPTED): (IN_PROGRESS,),

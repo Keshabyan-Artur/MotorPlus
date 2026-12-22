@@ -366,6 +366,8 @@ class OrderWindow(tk.Toplevel):
         order_actions.pack(fill="x")
         if self.desk.role == "receptionist":
             ttk.Button(order_actions, text="Сохранить для печати", command=self.export).pack(side="right")
+            ttk.Button(order_actions, text="Удалить заказ", style="Danger.TButton",
+                       command=self.delete_order).pack(side="left", padx=(0, 6))
         if self.desk.next_statuses(row):
             ttk.Button(order_actions, text="Статус", command=self.change_status,
                        style="Primary.TButton").pack(side="left", padx=(0, 6))
@@ -423,6 +425,19 @@ class OrderWindow(tk.Toplevel):
         choices = {status: status for status in self.desk.next_statuses(self.desk.order(self.record_id))}
         self._dialog("Статус заказ-наряда", (("Новый статус", "", choices, False),),
                      lambda status: self.desk.update_status(self.record_id, status))
+
+    def delete_order(self):
+        if not messagebox.askyesno("Удаление заказ-наряда",
+                                  "Удалить заказ и все его позиции? Отменить удаление нельзя.",
+                                  parent=self):
+            return
+        try:
+            self.desk.delete_order(self.record_id)
+        except (ValidationError, sqlite3.Error) as error:
+            show_error(self, error)
+            return
+        self.parent_tab.refresh()
+        self.destroy()
 
     def export(self):
         path = filedialog.asksaveasfilename(
