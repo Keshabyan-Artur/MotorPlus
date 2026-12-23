@@ -2,6 +2,27 @@
     "version": "0.2.0",
     "configurations": [
         {
+            "name": "MotorPlus Mobile — показать в VS Code",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/run_mobile.py",
+            "cwd": "${workspaceFolder}",
+            "console": "internalConsole",
+            "subProcess": false,
+            "serverReadyAction": {
+                "pattern": "MOTORPLUS_READY (http://localhost:[0-9]+)",
+                "action": "startDebugging",
+                "name": "MotorPlus — экран телефона"
+            }
+        },
+        {
+            "name": "MotorPlus — экран телефона",
+            "type": "editor-browser",
+            "request": "launch",
+            "url": "http://localhost:8081",
+            "webRoot": "${workspaceFolder}/mobile"
+        },
+        {
             "name": "Запустить MotorPlus",
             "type": "debugpy",
             "request": "launch",
