@@ -144,13 +144,14 @@
 <text x="14" y="204" class="key"></text>
 <text x="51" y="204" class="field">role</text>
 <text x="311" y="204" class="type">TEXT</text>
-</g><text x="364" y="170" text-anchor="start" class="cardinality">1</text>
-<text x="462" y="170" text-anchor="end" class="cardinality">0..*</text>
-<text x="804" y="170" text-anchor="start" class="cardinality">1</text>
-<text x="902" y="170" text-anchor="end" class="cardinality">0..*</text>
-<text x="364" y="564" text-anchor="start" class="cardinality">1</text>
-<text x="462" y="564" text-anchor="end" class="cardinality">0..*</text>
-<text x="1026" y="390" text-anchor="end" class="cardinality">1</text>
-<text x="654" y="453" text-anchor="end" class="cardinality">0..*</text>
-<text x="1136" y="390" text-anchor="start" class="cardinality">0..*</text>
-<text x="1136" y="453" text-anchor="start" class="cardinality">0..1</text><text x="30" y="709" class="legend">PK — первичный ключ. FK — внешний ключ. ? — поле может быть пустым (NULL).</text></svg>
+</g>
+
+
+
+
+
+
+
+
+<g stroke="#284560" stroke-width="2" fill="none"><path d="M364 171L364 187"/><path d="M377 171L377 187"/><path d="M470 187L455 179"/><path d="M470 171L455 179"/><circle cx="446" cy="179" r="6" fill="white"/><path d="M804 171L804 187"/><path d="M817 171L817 187"/><path d="M910 187L895 179"/><path d="M910 171L895 179"/><circle cx="886" cy="179" r="6" fill="white"/><path d="M364 565L364 581"/><path d="M377 565L377 581"/><path d="M470 581L455 573"/><path d="M470 565L455 573"/><circle cx="446" cy="573" r="6" fill="white"/><path d="M1042 379L1026 379"/><path d="M1042 392L1026 392"/><path d="M654 463L662 448"/><path d="M670 463L662 448"/><circle cx="662" cy="439" r="6" fill="white"/><path d="M1120 455L1136 455"/><circle cx="1128" cy="439" r="6" fill="white"/><path d="M1136 371L1128 386"/><path d="M1120 371L1128 386"/><circle cx="1128" cy="395" r="6" fill="white"/></g>
+<text x="30" y="709" class="legend">PK — ключ. FK — внешний ключ. || — один; кружок — необязательно; разветвление — много.</text></svg>
