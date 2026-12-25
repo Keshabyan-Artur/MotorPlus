@@ -50,7 +50,7 @@ def render_order(order, items):
     heading = ParagraphStyle("Heading", parent=bold, fontSize=21, leading=27, spaceAfter=12)
     right = ParagraphStyle("Right", parent=body, alignment=TA_RIGHT)
     def text(value, style=body):
-        return Paragraph(escape(str(value)).replace("\n", "<br/>"), style)
+        return Paragraph(escape(str(value)).replace("₽", "руб.").replace("\n", "<br/>"), style)
 
     flow = [text("MotorPlus Auto Service", bold),
             text(f'Заказ-наряд № {order["id"]}', heading)]
