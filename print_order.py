@@ -1,11 +1,59 @@
-"""Печатный заказ-наряд, который можно открыть локально в браузере."""
+"""Формирование заказ-наряда в PDF с поддержкой кириллицы."""
 
 from html import escape
+from io import BytesIO
+from pathlib import Path
 
-from motorplus import money
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_RIGHT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.units import mm
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+from motorplus import ValidationError, money
+
+
+def register_fonts():
+    if "MotorPlus" in pdfmetrics.getRegisteredFontNames():
+        return
+    candidates = (
+        ("/System/Library/Fonts/Supplemental/Arial.ttf",
+         "/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
+        ("C:/Windows/Fonts/arial.ttf", "C:/Windows/Fonts/arialbd.ttf"),
+        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        ("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf",
+         "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"),
+    )
+    for regular, bold in candidates:
+        if Path(regular).is_file() and Path(bold).is_file():
+            pdfmetrics.registerFont(TTFont("MotorPlus", regular))
+            pdfmetrics.registerFont(TTFont("MotorPlusBold", bold))
+            return
+    raise ValidationError("Для PDF установите шрифт Arial или DejaVu Sans с поддержкой кириллицы.")
 
 
 def render_order(order, items):
+    """Вернуть готовые байты PDF. Данные в Paragraph экранируются."""
+    register_fonts()
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(
+        buffer, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm,
+        topMargin=18 * mm, bottomMargin=20 * mm,
+        title=f'Заказ-наряд № {order["id"]}', author="MotorPlus Auto Service",
+    )
+    body = ParagraphStyle("Body", fontName="MotorPlus", fontSize=10, leading=14)
+    bold = ParagraphStyle("Bold", parent=body, fontName="MotorPlusBold")
+    heading = ParagraphStyle("Heading", parent=bold, fontSize=21, leading=27, spaceAfter=12)
+    right = ParagraphStyle("Right", parent=body, alignment=TA_RIGHT)
+    def text(value, style=body):
+        return Paragraph(escape(str(value)).replace("\n", "<br/>"), style)
+
+    flow = [text("MotorPlus Auto Service", bold),
+            text(f'Заказ-наряд № {order["id"]}', heading)]
     metadata = (
         ("Дата приёма", order["received_on"]),
         ("Статус", order["status"]),
@@ -16,37 +64,36 @@ def render_order(order, items):
         ("Механик", order["mechanic"] or "Не назначен"),
         ("Причина обращения", order["request_text"]),
     )
-    # Значения из базы выводятся как текст HTML.
-    details = "".join(f"<dt>{label}</dt><dd>{escape(str(value))}</dd>" for label, value in metadata)
-    rows = "".join(
-        f'<tr><td>{escape(item["name"])}</td><td>{item["quantity"]}</td>'
-        f'<td>{money(item["unit_price_cents"])}</td><td>{money(item["amount_cents"])}</td></tr>'
-        for item in items
-    )
-    total = money(order["total_cents"])
-    return f"""<!doctype html>
-<html lang="ru"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
-<title>MotorPlus — заказ-наряд № {order["id"]}</title>
-<style>
-@page {{ size: A4; margin: 18mm; }}
-* {{ box-sizing: border-box; }}
-body {{ max-width: 760px; margin: 36px auto; padding: 0 18px; font: 15px/1.48 Arial, sans-serif; color: #162437; }}
-header {{ border-bottom: 2px solid #162437; padding-bottom: 12px; }}
-h1 {{ margin: 6px 0 0; font-size: 30px; }}
-dl {{ display: grid; grid-template-columns: 140px 1fr; gap: 7px; }}
-dt {{ font-weight: bold; }} dd {{ margin: 0; overflow-wrap: anywhere; }}
-table {{ width: 100%; border-collapse: collapse; margin: 22px 0; }}
-th, td {{ border: 1px solid #b9c3cf; padding: 8px; text-align: left; }}
-th {{ background: #edf2f7; }} tr {{ break-inside: avoid; }}
-th:not(:first-child), td:not(:first-child) {{ text-align: right; }}
-tfoot {{ font-weight: bold; }}
-.signatures {{ display: flex; justify-content: space-between; margin-top: 40px; gap: 20px; }}
-@media print {{ body {{ margin: 0; padding: 0; max-width: none; }} }}
-</style></head>
-<body><header><strong>MotorPlus Auto Service</strong><h1>Заказ-наряд № {order["id"]}</h1></header>
-<dl>{details}</dl>
-<table><thead><tr><th>Работа</th><th>Кол-во</th><th>Цена</th><th>Сумма</th></tr></thead>
-<tbody>{rows}</tbody><tfoot><tr><td colspan="3">Итого</td><td>{total}</td></tr></tfoot></table>
-<div class="signatures"><span>Мастер-приёмщик __________________</span><span>Клиент __________________</span></div>
-</body></html>"""
+    details = Table([[text(label, bold), text(value)] for label, value in metadata],
+                    colWidths=[38 * mm, 136 * mm], hAlign="LEFT")
+    details.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+    ]))
+    flow.extend([details, Spacer(1, 6 * mm)])
+    rows = [[text(label, bold) for label in ("Работа", "Кол-во", "Цена", "Сумма")]]
+    rows.extend([
+        text(item["name"]), text(item["quantity"], right),
+        text(money(item["unit_price_cents"]), right), text(money(item["amount_cents"]), right),
+    ] for item in items)
+    rows.append([text("Итого", bold), "", "", text(money(order["total_cents"]), bold)])
+    works = Table(rows, colWidths=[84 * mm, 18 * mm, 36 * mm, 36 * mm],
+                  repeatRows=1, hAlign="LEFT")
+    works.setStyle(TableStyle([
+        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#bcc9d8")),
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#edf2f7")),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ("SPAN", (0, -1), (2, -1)),
+    ]))
+    flow.extend([works, Spacer(1, 15 * mm),
+                 text("Мастер-приёмщик __________________    Клиент __________________")])
+
+    def page_footer(canvas, document):
+        canvas.setFont("MotorPlus", 9)
+        canvas.drawRightString(A4[0] - 18 * mm, 10 * mm, f"Страница {document.page}")
+
+    doc.build(flow, onFirstPage=page_footer, onLaterPages=page_footer)
+    return buffer.getvalue()

@@ -29,7 +29,11 @@
             "program": "${workspaceFolder}/app.py",
             "cwd": "${workspaceFolder}",
             "console": "internalConsole",
-            "internalConsoleOptions": "neverOpen"
+            "internalConsoleOptions": "neverOpen",
+            "python": "${workspaceFolder}/.venv/bin/python",
+            "windows": {
+                "python": "${workspaceFolder}/.venv/Scripts/python.exe"
+            }
         }
     ]
 }

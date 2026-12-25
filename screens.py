@@ -442,16 +442,16 @@ class OrderWindow(tk.Toplevel):
     def export(self):
         path = filedialog.asksaveasfilename(
             parent=self, title="Сохранить заказ-наряд для печати",
-            initialfile=f"motorplus-order-{self.record_id}.html", defaultextension=".html",
-            filetypes=(("HTML", "*.html"),),
+            initialfile=f"motorplus-order-{self.record_id}.pdf", defaultextension=".pdf",
+            filetypes=(("PDF", "*.pdf"),),
         )
         if path:
             try:
-                Path(path).write_text(render_order(*self.desk.print_data(self.record_id)), encoding="utf-8")
+                Path(path).write_bytes(render_order(*self.desk.print_data(self.record_id)))
             except (OSError, sqlite3.Error, ValidationError) as error:
                 show_error(self, error)
             else:
-                messagebox.showinfo("Заказ-наряд", "Файл сохранён. Откройте его в браузере для печати.", parent=self)
+                messagebox.showinfo("Заказ-наряд", "PDF сохранён. Его можно открыть и распечатать.", parent=self)
 
 
 class StatisticsTab(ttk.Frame):

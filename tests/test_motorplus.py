@@ -141,14 +141,14 @@ class MotorPlusTest(unittest.TestCase):
         self.assertEqual(self.receptionist.clients()[0]["last_name"], name)
         self.assertEqual(self.receptionist.orders("О'Брайен; 100%"), [])
 
-    def test_print_output_escapes_text_and_totals_items(self):
+    def test_print_output_is_pdf(self):
         _, _, order = self.new_job("Давление < нормы & шум")
         service = self.manager.save_service(None, "Работа A & Б", "12,34")
         self.receptionist.add_order_item(order, service, 2)
-        html = render_order(*self.receptionist.print_data(order))
-        for expected in ("Давление &lt; нормы &amp; шум", "Работа A &amp; Б", "24,68 ₽", f"№ {order}"):
-            self.assertIn(expected, html)
-        self.assertNotIn("Давление < нормы & шум", html)
+        pdf = render_order(*self.receptionist.print_data(order))
+        self.assertTrue(pdf.startswith(b"%PDF-"))
+        self.assertIn(b"%%EOF", pdf[-30:])
+        self.assertEqual(self.receptionist.order(order)["total_cents"], 2468)
 
     def test_guards_for_invalid_inputs_and_status(self):
         _, vehicle, order = self.new_job()
